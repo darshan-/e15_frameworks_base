@@ -6693,12 +6693,6 @@ public final class Settings {
         public static final String SMART_5G = "smart_5g";
 
         /**
-         * Swipe to screenshot
-         * @hide
-         */
-        public static final String SWIPE_TO_SCREENSHOT = "swipe_to_screenshot";
-
-        /**
          * @hide
          */
         public static final String WIFI_STANDARD_ICON = "wifi_standard_icon";
@@ -7476,7 +7470,6 @@ public final class Settings {
             PRIVATE_SETTINGS.add(MOUSE_SCROLLING_ACCELERATION);
             PRIVATE_SETTINGS.add(MOUSE_SCROLLING_SPEED);
             // Evolution X additions
-            PRIVATE_SETTINGS.add(SWIPE_TO_SCREENSHOT);
             PRIVATE_SETTINGS.add(INCREASING_RING);
             PRIVATE_SETTINGS.add(INCREASING_RING_START_VOLUME);
             PRIVATE_SETTINGS.add(INCREASING_RING_RAMP_UP_TIME);
