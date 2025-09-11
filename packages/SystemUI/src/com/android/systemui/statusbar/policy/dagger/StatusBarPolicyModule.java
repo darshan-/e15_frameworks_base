@@ -58,6 +58,7 @@ import com.android.systemui.statusbar.policy.DevicePostureControllerImpl;
 import com.android.systemui.statusbar.policy.ExtensionController;
 import com.android.systemui.statusbar.policy.ExtensionControllerImpl;
 import com.android.systemui.statusbar.policy.FlashlightController;
+import com.android.systemui.statusbar.policy.FlashlightStrengthController;
 import com.android.systemui.statusbar.policy.FlashlightControllerImpl;
 import com.android.systemui.statusbar.policy.HotspotController;
 import com.android.systemui.statusbar.policy.HotspotControllerImpl;
@@ -298,5 +299,14 @@ public interface StatusBarPolicyModule {
     static ZenIconLoader provideZenIconLoader(
             @UiBackground ExecutorService backgroundExecutorService) {
         return new ZenIconLoader(backgroundExecutorService);
+    }
+
+    /** Provides a {@link FlashlightStrengthController} */
+    @Provides
+    @SysUISingleton
+    static FlashlightStrengthController provideFlashlightStrengthController(
+            @Application Context context,
+            @Background Executor bgExecutor) {
+        return new FlashlightStrengthController(context, bgExecutor);
     }
 }

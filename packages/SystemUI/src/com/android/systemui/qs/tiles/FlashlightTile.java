@@ -41,6 +41,7 @@ import com.android.systemui.qs.logging.QSLogger;
 import com.android.systemui.qs.tileimpl.QSTileImpl;
 import com.android.systemui.res.R;
 import com.android.systemui.statusbar.policy.FlashlightController;
+import com.android.systemui.statusbar.policy.FlashlightStrengthController;
 
 import javax.inject.Inject;
 
@@ -52,6 +53,7 @@ public class FlashlightTile extends QSTileImpl<BooleanState> implements
 
     public static final String TILE_SPEC = "flashlight";
     private final FlashlightController mFlashlightController;
+    private final FlashlightStrengthController mStrengthController;
 
     @Inject
     public FlashlightTile(
@@ -64,12 +66,14 @@ public class FlashlightTile extends QSTileImpl<BooleanState> implements
             StatusBarStateController statusBarStateController,
             ActivityStarter activityStarter,
             QSLogger qsLogger,
-            FlashlightController flashlightController
+            FlashlightController flashlightController,
+            FlashlightStrengthController flashlightStrengthController
     ) {
         super(host, uiEventLogger, backgroundLooper, mainHandler, falsingManager, metricsLogger,
                 statusBarStateController, activityStarter, qsLogger);
         mFlashlightController = flashlightController;
         mFlashlightController.observe(getLifecycle(), this);
+        mStrengthController = flashlightStrengthController;
     }
 
     @Override
@@ -80,7 +84,7 @@ public class FlashlightTile extends QSTileImpl<BooleanState> implements
     @Override
     public BooleanState newTileState() {
         BooleanState state = new BooleanState();
-        state.handlesLongClick = false;
+        state.handlesLongClick = true;
         return state;
     }
 
@@ -104,8 +108,12 @@ public class FlashlightTile extends QSTileImpl<BooleanState> implements
             return;
         }
         boolean newState = !mState.value;
+        if (mStrengthController.getSupported()) {
+            mStrengthController.toggle();
+        } else {
+            mFlashlightController.setFlashlight(newState);
+        }
         refreshState(newState);
-        mFlashlightController.setFlashlight(newState);
     }
 
     @Override
@@ -115,7 +123,11 @@ public class FlashlightTile extends QSTileImpl<BooleanState> implements
 
     @Override
     protected void handleLongClick(@Nullable Expandable expandable) {
-        handleClick(expandable);
+        if (mStrengthController.getSupported()) {
+            mStrengthController.handleLongClick();
+        } else {
+            handleClick(expandable);
+        }
     }
 
     @Override
@@ -129,6 +141,20 @@ public class FlashlightTile extends QSTileImpl<BooleanState> implements
             state.stateDescription = state.secondaryLabel;
             state.state = Tile.STATE_UNAVAILABLE;
             state.icon = maybeLoadResourceIcon(R.drawable.qs_flashlight_icon_off);
+            return;
+        }
+        if (mStrengthController.getSupported()) {
+            int torchLvl = mStrengthController.getTorchLevel();
+            boolean enabled = mFlashlightController.isEnabled();
+            int percent = (int) ((mStrengthController.getTorchLevel() * 100f)
+                    / mStrengthController.getMaxLevel());
+            boolean showPercent = enabled && torchLvl > 0;
+            state.secondaryLabel = showPercent ? percent + "%" : "";
+            state.stateDescription = showPercent ? state.secondaryLabel : "";
+            state.contentDescription = mContext.getString(R.string.quick_settings_flashlight_label);
+            state.expandedAccessibilityClassName = Switch.class.getName();
+            state.state = enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE;
+            state.icon = maybeLoadResourceIcon(enabled ? R.drawable.qs_flashlight_icon_on : R.drawable.qs_flashlight_icon_off);
             return;
         }
         if (arg instanceof Boolean) {
