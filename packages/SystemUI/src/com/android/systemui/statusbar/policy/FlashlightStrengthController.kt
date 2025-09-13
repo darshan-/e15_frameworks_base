@@ -126,8 +126,11 @@ class FlashlightStrengthController @Inject constructor(
     }
 
     fun toggle() {
-        torchLevel = if (torchLevel >= maxLevel) 0
-        else (torchLevel + stepSize).coerceAtMost(maxLevel)
+        torchLevel = when {
+            !torchOn -> lastStr.coerceIn(1, maxLevel)
+            torchLevel >= maxLevel -> stepSize.coerceAtMost(maxLevel)
+            else -> (torchLevel + stepSize).coerceAtMost(maxLevel)
+        }
     }
 
     fun handleLongClick() {
